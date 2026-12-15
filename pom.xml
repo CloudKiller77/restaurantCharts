@@ -21,11 +21,9 @@
     </properties>
     <dependencies>
         <dependency>
-            <groupId>jcp</groupId>
-            <artifactId>bcprov-jdk15on-1.60</artifactId>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
             <version>1.60</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/bcprov-jdk15on-1.60.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
