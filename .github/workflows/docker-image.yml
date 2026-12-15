@@ -23,9 +23,9 @@ jobs:
 
       - name: Debug OIDC token
         run: |
-            TOKEN=$(curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://github.com/CloudKiller77" | jq -r '.value')
-            echo "$TOKEN" | cut -d'.' -f2 | base64 -d 2>/dev/null | jq .    
+          TOKEN=$(curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://github.com/CloudKiller77" | jq -r '.value')
+          echo "$TOKEN" | cut -d'.' -f2 | base64 -d 2>/dev/null | jq .    
 
       - name: Get Yandex Cloud IAM token
         id: get-iam-token
@@ -45,3 +45,28 @@ jobs:
           IMAGE_URI="cr.yandex/${{ secrets.YC_REGISTRY_ID }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
           docker build . --file Dockerfile --tag "$IMAGE_URI"
           docker push "$IMAGE_URI"
+
+  update-config-repo:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Config Repo restaurantChartsKubeSet
+        uses: actions/checkout@v4
+        with:
+          repository: CloudKiller77/restaurantChartsKubeSet
+          token: ${{ secrets.CONFIG_REPO_PAT }}
+          path: config-repo
+
+      - name: Update image tag in values.yaml
+        run: |
+          cd config-repo/myapp
+          yq eval ".image.tag = \"${{ github.sha }}\"" -i values.yaml
+
+      - name: Commit and push
+        run: |
+          cd config-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add values.yaml
+          git diff --cached --quiet && echo "No changes" || git commit -m "chore: update image tag to ${{ github.sha }}"
+          git push
