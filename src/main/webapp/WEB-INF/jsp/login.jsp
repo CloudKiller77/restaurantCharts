@@ -14,7 +14,7 @@
 </sec:authorize>
 <div>
   <form method="POST" action="/login">
-    <h2>Вход в сложную систему!!!</h2>
+    <h2>Вход в сложную систему. Осторожно!!!</h2>
     <div>
       <input name="username" type="text" placeholder="Username"
              autofocus="true"/>
